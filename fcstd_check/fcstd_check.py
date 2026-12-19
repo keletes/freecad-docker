@@ -37,7 +37,7 @@ MAX_RATIO = 1000
 MAX_ENTRIES = 100_000
 INFO_MARKER = ": python object "  # informational findings: not violations
 
-# Top-level modules FreeCAD 1.1's own workbenches use for Python objects and view providers (plus every
+# Top-level modules FreeCAD 26.3's own workbenches use for Python objects and view providers (plus every
 # `Arch*` one). Anything else is flagged unless the caller adds it.
 ALLOWED_MODULES = {
   "Draft", "draftobjects", "draftviewproviders", "draftutils", "draftmake", "draftguitools", "WorkingPlane",
