@@ -1,5 +1,13 @@
 # freecad-docker
-A Docker image to run FreeCAD under XVFB
+A Docker image to run FreeCAD (26.3) under XVFB
+
+## FreeCAD 26.3 notes
+
+- `import FreeCAD` from a plain Python script deletes the importing module's other imported modules from
+  its globals, except `FreeCAD`, `App`, `os`, `sys`, `traceback` and `inspect` (`Transient.cleanup` in
+  `FreeCADInit.py`). Import FreeCAD before the other modules, or import it from a non-`__main__` module.
+- `TechDrawGui.exportPageAsPdf` crashes in a scripted GUI session unless the page's view is opened first
+  (`page.ViewObject.doubleClicked()`). SVG export is not affected.
 
 ## FCStd checker
 
@@ -20,7 +28,7 @@ What it reports: zip structure FreeCAD could read differently (duplicate entry n
 in case; local headers that disagree with the central directory; encrypted or lying entries), unsafe
 entry paths and symlinks, XML parts that are not plain UTF-8 (BOM, UTF-16/32, another declared
 encoding), not well-formed, or that declare a DOCTYPE or entities, Python-backed objects (listed as
-`python object <module>.<class>`, informational) whose module is not one of FreeCAD 1.1's own
+`python object <module>.<class>`, informational) whose module is not one of FreeCAD 26.3's own
 workbenches (`python module outside allowlist`), Python state that is not JSON, file-included paths
 that leave the document, and zip-bomb sizes. Unreadable or ambiguous input is a finding, not an error.
 `violations(findings)` drops the informational lines (the CLI exit code does the same).
