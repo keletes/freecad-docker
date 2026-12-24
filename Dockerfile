@@ -9,6 +9,8 @@ ENV FREECAD_PATH=/usr/lib
 
 # Single layer: download, extract, install and clean up, so the AppImage and
 # squashfs-root are never stored in any image layer.
+# The AppImage extracts directories with mode 700: chmod before copying, or only
+# root can use FreeCAD and its Python.
 RUN set -e; \
     apt update && apt install -y curl xvfb; \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone; \
@@ -21,6 +23,7 @@ RUN set -e; \
     chmod a+x ./FreeCAD.AppImage; \
     ./FreeCAD.AppImage --appimage-extract; \
     rm -rf ./FreeCAD.AppImage ./squashfs-root/usr/share/X11/xkb; \
+    chmod -R a+rX ./squashfs-root/usr; \
     cp -rf ./squashfs-root/usr /; \
     rm -rf ./squashfs-root; \
     apt remove -y curl; \
@@ -36,5 +39,12 @@ RUN SP=$(/usr/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["pure
 # Fail the build if the wrapper or FreeCAD's own Python cannot run the module.
 RUN fcstd-check /dev/null | grep -q "not a readable zip" \
     && freecadcmd -c "import sys, fcstd_check; sys.__stdout__.write('FCSTD_IMPORT_OK\\n')" 2>&1 | grep -q FCSTD_IMPORT_OK
+# Fail the build if a non-root user cannot read the installed files or use FreeCAD.
+RUN UNREADABLE=$(find /usr ! -type l ! -perm -o+r -print) && [ -z "$UNREADABLE" ] \
+    || { echo "$UNREADABLE" | head; exit 1; }
+# A uid without a passwd entry needs HOME and FREECAD_USER_HOME (see README).
+RUN --mount=type=tmpfs,target=/tmp \
+    HOME=/tmp FREECAD_USER_HOME=/tmp setpriv --reuid=10001 --regid=10001 --clear-groups \
+    /usr/bin/python -c "import os, sys; sys.path.append(os.environ['FREECAD_PATH']); import FreeCAD"
 
 CMD ["xvfb-run", "freecad"]
