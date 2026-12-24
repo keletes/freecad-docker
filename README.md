@@ -8,6 +8,8 @@ A Docker image to run FreeCAD (26.3) under XVFB
   `FreeCADInit.py`). Import FreeCAD before the other modules, or import it from a non-`__main__` module.
 - `TechDrawGui.exportPageAsPdf` crashes in a scripted GUI session unless the page's view is opened first
   (`page.ViewObject.doubleClicked()`). SVG export is not affected.
+- A user without a passwd entry (`docker run --user 10001`) must set `HOME` and `FREECAD_USER_HOME` to a
+  writable directory, or FreeCAD fails to start.
 
 ## FCStd checker
 
