@@ -7,8 +7,12 @@ on:
   # Manual run: builds both architectures but never pushes (smoke test).
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 env:
-  IMAGE: keletes/freecad
+  IMAGE: ghcr.io/keletes/freecad
 
 jobs:
   build:
@@ -31,12 +35,13 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
-      - name: Log in to Docker Hub
+      - name: Log in to GitHub Container Registry
         if: env.PUSH == 'true'
         uses: docker/login-action@v4
         with:
-          username: ${{ vars.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build (and push by digest)
         id: build
         uses: docker/build-push-action@v7
@@ -77,11 +82,12 @@ jobs:
           pattern: digests-*
           merge-multiple: true
       - uses: docker/setup-buildx-action@v4
-      - name: Log in to Docker Hub
+      - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
         with:
-          username: ${{ vars.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Create manifest list and push tags
         working-directory: ${{ runner.temp }}/digests
         run: |

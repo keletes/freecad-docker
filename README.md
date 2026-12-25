@@ -1,6 +1,12 @@
 # freecad-docker
 A Docker image to run FreeCAD (26.3) under XVFB
 
+```sh
+docker pull ghcr.io/keletes/freecad
+```
+
+Tags up to 26.3-1 remain on Docker Hub as `keletes/freecad`.
+
 ## FreeCAD 26.3 notes
 
 - `import FreeCAD` from a plain Python script deletes the importing module's other imported modules from

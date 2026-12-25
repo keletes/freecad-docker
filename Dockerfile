@@ -1,5 +1,8 @@
 FROM ubuntu:noble
 
+LABEL org.opencontainers.image.source=https://github.com/keletes/freecad-docker \
+      org.opencontainers.image.description="FreeCAD running under XVFB"
+
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TZ=Europe/Berlin
 ARG FREECAD_VERSION=26.3
