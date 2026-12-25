@@ -2,8 +2,10 @@
 A Docker image to run FreeCAD (26.3) under XVFB
 
 ```sh
-docker pull ghcr.io/keletes/freecad
+docker pull registry.digitalocean.com/keletes/freecad
 ```
+
+The registry is private: run `doctl registry login` before pulling.
 
 Tags up to 26.3-1 remain on Docker Hub as `keletes/freecad`.
 
