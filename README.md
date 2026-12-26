@@ -46,4 +46,24 @@ that leave the document, and zip-bomb sizes. Unreadable or ambiguous input is a 
 Extend the allowlist without rebuilding the image: set `FCSTD_EXTRA_MODULES=mymodule,other`
 (comma-separated top-level module names) or pass `extra_modules` to `check_fcstd`.
 
+## Unknown materials
+
+FreeCAD (1.1.4 and 26.3) stops restoring a document at the first `ShapeMaterial` UUID that is in no
+installed library: every later object loads empty, and saving then loses it. Open such files through
+`fcstd_materials` (from FreeCAD's Python):
+
+```python
+from fcstd_materials import openable, restore
+
+with openable("model.FCStd", print) as (source, lost):   # lost: object name -> unknown UUID
+    doc = FreeCAD.openDocument(source)                   # unknown materials are "Default" here
+    ...
+    doc.saveAs("saved.FCStd")                            # outside the temporary folder of `source`
+restore("saved.FCStd", lost)                             # the original UUIDs, where still "Default"
+```
+
+Save under an explicit path: `source` may be a temporary copy, removed on leaving the block. `restore`
+only covers `ShapeMaterial`; choosing "Default" for one of the listed objects cannot be told apart from
+leaving it, so it gets its original UUID back.
+
 Tests (no FreeCAD needed): `python3 -m unittest discover -s tests`.

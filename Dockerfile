@@ -33,15 +33,18 @@ RUN set -e; \
     rm -rf /var/lib/apt/lists/*
 
 # Static FCStd checker (stdlib only): `import fcstd_check` from FreeCAD's Python, or
-# `fcstd-check <file>...` (JSON on stdout, exit 1 on findings). See README.
+# `fcstd-check <file>...` (JSON on stdout, exit 1 on findings). `import fcstd_materials` opens and
+# saves files with unknown materials without losing objects (needs FreeCAD). See README.
 COPY fcstd_check/fcstd_check.py /tmp/fcstd_check.py
 COPY fcstd_check/fcstd-check /usr/local/bin/fcstd-check
+COPY fcstd_materials/fcstd_materials.py /tmp/fcstd_materials.py
 # Install into the site-packages of the Python bundled with FreeCAD (its minor version changes per release).
 RUN SP=$(/usr/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') \
-    && mkdir -p "$SP" && mv /tmp/fcstd_check.py "$SP/" && echo "$SP"
+    && mkdir -p "$SP" && mv /tmp/fcstd_check.py /tmp/fcstd_materials.py "$SP/" && echo "$SP"
 # Fail the build if the wrapper or FreeCAD's own Python cannot run the module.
 RUN fcstd-check /dev/null | grep -q "not a readable zip" \
-    && freecadcmd -c "import sys, fcstd_check; sys.__stdout__.write('FCSTD_IMPORT_OK\\n')" 2>&1 | grep -q FCSTD_IMPORT_OK
+    && freecadcmd -c "import sys, fcstd_check; sys.__stdout__.write('FCSTD_IMPORT_OK\\n')" 2>&1 | grep -q FCSTD_IMPORT_OK \
+    && freecadcmd -c "import sys, Materials, fcstd_materials; Materials.MaterialManager().getMaterial(fcstd_materials.DEFAULT_MATERIAL); sys.__stdout__.write('MATERIALS_IMPORT_OK\\n')" 2>&1 | grep -q MATERIALS_IMPORT_OK
 # Fail the build if a non-root user cannot read the installed files or use FreeCAD.
 RUN UNREADABLE=$(find /usr ! -type l ! -perm -o+r -print) && [ -z "$UNREADABLE" ] \
     || { echo "$UNREADABLE" | head; exit 1; }
